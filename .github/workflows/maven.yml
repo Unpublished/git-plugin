@@ -1,0 +1,32 @@
+name: Java CI with Maven
+
+on: [push, pull_request]
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        java:
+          - "21"
+          - "25"
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+    - name: Set up JDK
+      uses: actions/setup-java@v4
+      with:
+        java-version: ${{ matrix.java }}
+        distribution: "temurin"
+    - name: Set up git user
+      run: |
+        git config --global user.email "you@example.com"
+        git config --global user.name "Your Name"
+    - name: Build with Maven
+      run: mvn -B package --file pom.xml
+    - uses: actions/upload-artifact@v4
+      with:
+        name: android-emulator-${{ matrix.java }}.hpi
+        path: target/*.hpi
